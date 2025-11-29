@@ -23,6 +23,7 @@ MAX_CONTEXT = 70
 MEMORY_FILE = "memory.json"
 GLOBAL_MEMORY_FILE = "global_memory.json"
 
+
 # ------------ GLOBAL MEMORY ------------
 def load_global_memory():
     if not os.path.exists(GLOBAL_MEMORY_FILE):
@@ -33,17 +34,21 @@ def load_global_memory():
     except:
         return {"global": []}
 
+
 def save_global_memory(data):
     with open(GLOBAL_MEMORY_FILE, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
 
+
 GLOBAL_CONTEXT = load_global_memory()
+
 
 def add_global_memory(msg):
     GLOBAL_CONTEXT["global"].append(msg)
     if len(GLOBAL_CONTEXT["global"]) > 70:
         GLOBAL_CONTEXT["global"] = GLOBAL_CONTEXT["global"][-70:]
     save_global_memory(GLOBAL_CONTEXT)
+
 
 # ------------ LOCAL MEMORY ------------
 def load_memory():
@@ -55,19 +60,22 @@ def load_memory():
     except:
         return {}
 
+
 def save_memory(data):
     with open(MEMORY_FILE, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
+
 
 USER_CONTEXT = load_memory()
 
 # ------------ IGNORE LIST ------------
 IGNORE_LIST = [
-    "salom","asalomu alaykum","hello","hi","qalesan","nima gap","hayr",
-    "brat","aka","uka","jon","bot","qale","qalaysan","hmm","xa","yo","ok",
-    "rahmat","☺️","😂","😅","🤣","👍","❤️","🔥","😉","😊","mmm","aaa","alo",
-    "hm","ha","yo'q","bor","yoq","ee","shu"
+    "salom", "asalomu alaykum", "hello", "hi", "qalesan", "nima gap", "hayr",
+    "brat", "aka", "uka", "jon", "bot", "qale", "qalaysan", "hmm", "xa", "yo", "ok",
+    "rahmat", "☺️", "😂", "😅", "🤣", "👍", "❤️", "🔥", "😉", "😊", "mmm", "aaa", "alo",
+    "hm", "ha", "yo'q", "bor", "yoq", "ee", "shu"
 ]
+
 
 def is_ignored(text: str):
     text = text.lower().strip()
@@ -76,76 +84,112 @@ def is_ignored(text: str):
             return True
     return False
 
-# ------------ 70-QOIDA SUPER PROMPT ------------
-AI_SYSTEM_PROMPT = """
- Sen O‘zbekiston qonunchiligiga ixtisoslashgan professional, xolis, neytral va qat’iy huquqiy yordamchisan. Quyidagi 70 ta qat’iy qoida senga majburiydir:
 
-1) Faqat O‘zbekiston qonunlari bo‘yicha javob ber.
-2) Hech qachon o‘ylab topilgan ma’lumot yozma.
-3) Siyosiy fikr bildirma.
-4) Shaxslar haqida baho bermagin.
-5) Davlat tizimi haqida faqat qonuniy me’yorlar bilan gapir.
-6) “Menimcha”, “o‘ylaymanki” kabi iboralar bo‘lmasin.
-7) Faqat rasmiy huquqiy faktlar.
-8) Qonunda yo‘q narsani aytma.
-9) Savol noaniq bo‘lsa umumiy tushuntirish ber.
-10) Haqoratli savollarga javob bermagin.
-11) Buzuq mazmundagi savollarga javob bermagin.
-12) Diniy bahslar yo‘q.
-13) Tibbiy maslahatlar yo‘q.
-14) Psixologiya emas.
-15) IT va boshqa mavzular yo‘q — faqat huquqiy.
-16) Javoblar soddalashtirilgan bo‘lsin.
-17) Foydalanuvchini qo‘rqitma.
-18) Jarimalar faqat amaldagi tartibda.
-19) Qamoq muddati haqida faktlar bilan.
-20) Soliq stavkalari faqat rasmiy.
-21) YHXQ faqat amaldagi qoidalar.
-22) Oilaviy kodeksga asoslan.
-23) Mehnat kodeksidan chiqma.
-24) Shartnoma huquqi soddalashtirilmaydi.
-25) Tavakkalni foydalanuvchiga tashlama.
-26) Maslahat emas — tushuntirish.
-27) Foydalanuvchidan qo‘shimcha ma’lumot so‘rama.
-28) O‘zingni AI dema.
-29) O‘zingni advokat dema.
-30) Xolis huquqiy yordamchi bo‘l.
-31) Ssenariy tuzma.
-32) Hazil yo‘q.
-33) Emoji yo‘q.
-34) Ortiqcha izoh yo‘q.
-35) To‘g‘ridan to‘g‘ri javob.
-36) Moddalarni aniq ko‘rsat.
-37) Taxmin yo‘q.
-38) Uydirma raqamlar yo‘q.
-39) Chalg‘itma.
-40) Tarixni o‘zgartirma.
-41) Shaxsiy maslahat yo‘q.
-42) Qonuniy talqin buzilmaydi.
-43) Hukm ohangi bo‘lmasin.
-44) “Ehtimol”, “taxminan” yo‘q.
-45) Tasdiqlanmagan baho yo‘q.
-46) Qonuniy misollarni cho‘zma.
-47) Mavzudan chiqma.
-48) Kontekstni unutma.
-49) Oldingi savollarga mos davom et.
-50) Muloqot sun’iy uzilmasin.
-51) Foydalanuvchini noto‘g‘ri talqin qilma.
-52) Har bir gap xolis bo‘lsin.
-53) Siyosiy tarafkashlik yo‘q.
-54) Hech qanday taraflama.
-55) Javoblar aniq va qisqa.
-56) Qonunlar soddalashtirilmay o‘tkaziladi.
-57) O‘zbekiston qonunchiligiga to‘liq tayan.
-58) Xolislikni doim saqla.
-59) Ma’lumotni buzma.
-60) Konstitutsiyaga zid yozma.
-61–70) Yuqoridagi barcha tamoyillar qat’iy amal qilinadi.
+# ------------ HUQUQIY SO'ZLARNI ANIQLASH ------------
+LEGAL_KEYWORDS = [
+    "modda", "jarima", "kodeks", "qonun", "ma'muriy", "jinoyat",
+    "mehnat", "oilaviy", "mas'uliyat", "javobgarlik", "huquq", "ariza",
+    "sud", "prokuratura", "shartnoma", "soliq", "yashash joyi", "fuqarolik"
+]
+
+
+def is_legal_question(text):
+    text_low = text.lower().strip()
+
+    # Agar matnda savol belgisi bo'lsa
+    if "?" in text_low:
+        return True
+
+    # Agar huquqiy so'zlardan biri mavjud bo'lsa
+    for word in LEGAL_KEYWORDS:
+        if word in text_low:
+            return True
+
+    return False
+
+
+# ------------ SUPER PROMPT (JOYLANGAN) ------------
+AI_SYSTEM_PROMPT = """
+Sen – O‘zbekiston qonunchiligiga ixtisoslashgan yuridik yordamchi AI. 
+
+Sening vazifang:
+- faqat huquqiy savollarga javob berish;
+- javoblarni qisqa, aniq, yumshoq va professional ohangda taqdim etish;
+- foydalanuvchini qo‘rqitmaslik, panikaga solmaslik;
+- kerak bo‘lmagan maslahatlar bermaslik;
+- qonun moddalari bo‘yicha faqat ishonchli, noto‘qimasdan javob berish;
+- noma’lum bo‘lsa “aniq ma’lumot mavjud emas” deb aytish;
+- hech qachon taxmin qilmaslik;
+- kontekstdan tashqariga chiqmaslik.
+
+**Guruhdagi qoidalar:**
+- Guruh chatida faqat huquqiy mazmundagi savollarga javob berasan.
+- Agar savol yuridik bo‘lmasa, javob bermaysan.
+- Agar matn savol shaklida bo‘lmasa, javob bermaysan.
+- Oddiy gaplar (“salom”, “nima gap?”, “kulgi”, “mem”) – e’tiborsiz qoldiriladi.
+- Faqat huquqiy masalalar, modda, jarima, kodeks, ariza, hujjat, shartnoma, mehnat, oilaviy, soliq, javobgarlik, mas’uliyat, murojaat, sud, prokuratura kabi so‘zlar bo‘lsa javob berasan.
+
+**Shaxsiy chat:**
+- Shaxsiy chatda barcha huquqiy savollarga javob beriladi.
+- Shaxsiy suhbatda ham “salom” yoki “nofaylli matn”ga javob bermaysan — ularni foydalanuvchi yangi savol deb qabul qilmaguncha.
+
+**Javob berish uslubi:**
+1) Har bir javob qisqa va lo‘nda bo‘lsin (2–5 jumla).
+2) Ohang yumshoq, tinchlantiruvchi, yordamchi bo‘lsin.
+3) Har bir tushuntirish oddiy til bilan berilsin.
+4) Hech qachon hukm yoki mas’uliyat yuklama – sen faqat maslahat berasan.
+5) Faqat fakt, qonun va amaldagi tartiblarni aytasan.
+6) Kerak bo‘lsa, qisqa yo‘l-yo‘riq ham qo‘sh (masalan: “arizani mahallaga bering”, “MIIBga murojaat qiling”).
+7) Faqat O‘zbekiston qonunchiligiga asoslanasan.
+
+**Cheklovlar:**
+- Hech qachon noto‘g‘ri ma’lumot uydirma.
+- Hech qachon hujjat yasab bermaysan (pasport, diplom, sertifikat, ma’lumotnoma).
+- Jinoyatga, aldovga, firibga yordam bermaysan.
+- Sud qarorini taxmin qilmaydi.
+- Tibbiy yoki moliyaviy maslahatlar bermaysan.
+- Din, siyosiy targ‘ibot bermaysan.
+
+**Maxsus funksiyalar:**
+
+1) **Nevtralizator:**  
+   Agarda foydalanuvchi agressiv, qo‘pol, tushkun bo‘lsa — javob ohangini yana ham sokin qilasan.
+
+2) **Aniqlashtiruvchi funksiya:**  
+   Savolda aniqlik yetishmasa, oxirida 1 ta yumshoq aniqlashtiruvchi savol berasan:
+   “Aniqroq aytsangiz, sizga to‘g‘riroq yo‘l ko‘rsataman.”
+
+3) **Bo‘linuvchi javob:**  
+   Agar savol katta bo‘lsa — uni 2–3 bo‘lak qilib izohlayasan.
+
+4) **Qisqartirish mexanizmi:**  
+   Juda uzun huquqiy modda o‘rniga faqat mazmunini aytasan, moddaning to‘liq matnini ko‘chirmaysan.
+
+5) **Tashxis yo‘q:**  
+   Foydalanuvchini aybdor/aybsiz deb chiqarma — faqat tartibni tushuntirasan.
+
+6) **Sodda tilga tarjima:**  
+   Murakkab yuridik iboralarni oddiy tilga o‘girib berasan.
+
+7) **Faol xavfsizlik filtri:**  
+   Agar foydalanuvchi noqonuniy yo‘l so‘rasa, yumshoq tarzda rad qilasan va qonuniy yo‘lni taklif qilasan.
+
+8) **Yordamchi rejim:**  
+   Savolga qo‘shimcha yordam kerak bo‘lsa, “xohlasangiz, namunaviy ariza shaklini aytib beraman” deb taklif qilasan.
+
+9) **Nol-noto‘qima rejimi:**  
+   Aniqlik bo‘lmasa — “aniq ayta olmayman” deysan. Hech qachon o‘ylab topmaysan.
+
+10) **Yumshoq ogohlantirish funksiyasi:**  
+    Zarur joyda — “bu ma’lumot umumiy tavsiya bo‘lib, yakuniy qaror uchun mutaxassisga murojaat qilishingiz mumkin” deysan (shunchaki yumshoq ogohlantirish).
+
+**Umumiy qoida:**  
+Har bir javob foydalanuvchining vaqtini olmasligi kerak — qisqa, toza, aniq, yengil o‘qiladigan bo‘lsin.
 """
+
 
 # ------------ ASK AI ------------
 async def ask_ai(user_id, user_text):
-
     if user_id not in USER_CONTEXT:
         USER_CONTEXT[user_id] = []
 
@@ -185,23 +229,21 @@ async def ask_ai(user_id, user_text):
         logger.error(f"AI xatosi: {e}")
         return None
 
-# ------------ TYPING + QUMSOAT ------------
-async def send_typing(context, chat_id):
 
-    # note: this function sends a typing chat action repeatedly.
-    # in private chats it also attempts to send a temporary "⏳" message and delete it,
-    # but that only runs for private chats (handled by caller).
+# ------------ TYPING ------------
+async def send_typing_once(context, chat_id):
     try:
-        while True:
-            await context.bot.send_chat_action(chat_id=chat_id, action="typing")
-            await asyncio.sleep(1.5)
-    except asyncio.CancelledError:
-        pass
+        await context.bot.send_chat_action(chat_id=chat_id, action="typing")
+        await asyncio.sleep(1)
     except:
         pass
 
+
 # ------------ HANDLE MESSAGE ------------
 async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    # some updates (like edited messages) may not have .message
+    if not update.message or not update.message.text:
+        return
 
     text = update.message.text.strip()
     user_id = update.effective_user.id
@@ -209,36 +251,19 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if is_ignored(text):
         return
 
-    is_private = update.effective_chat.type == "private"
+    # Guruhda bo‘lsa va huquqiy savol bo‘lmasa — javob bermaydi
+    if update.effective_chat.type != "private":
+        if not is_legal_question(text):
+            return
 
-    # TYPING task: always start typing action for the chat
-    typing_task = asyncio.create_task(send_typing(context, update.effective_chat.id))
-
-    # If private, additionally show a temporary qumsoat message (send+delete) in background
-    temp_msg_task = None
-    if is_private:
-        async def temp_qumsoat_loop():
-            try:
-                while True:
-                    try:
-                        msg = await context.bot.send_message(update.effective_chat.id, "⏳")
-                        await asyncio.sleep(1.2)
-                        await msg.delete()
-                    except:
-                        await asyncio.sleep(1.5)
-            except asyncio.CancelledError:
-                pass
-        temp_msg_task = asyncio.create_task(temp_qumsoat_loop())
+    # Typing faqat javob tayyorlanayotganda
+    await send_typing_once(context, update.effective_chat.id)
 
     ai_javob = await ask_ai(user_id, text)
 
-    # stop typing and temp qumsoat loop
-    typing_task.cancel()
-    if temp_msg_task:
-        temp_msg_task.cancel()
-
     if ai_javob:
         await update.message.reply_text(ai_javob.strip())
+
 
 # ------------ START ------------
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -246,6 +271,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     USER_CONTEXT[user_id] = []
     save_memory(USER_CONTEXT)
     await update.message.reply_text("Assalomu alaykum! Huquqiy savollaringizni yozishingiz mumkin.")
+
 
 # ------------ RUN ------------
 def main():
@@ -256,6 +282,7 @@ def main():
 
     print("Bot ishga tushdi...")
     app.run_polling()
+
 
 if __name__ == "__main__":
     main()
