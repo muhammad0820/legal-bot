@@ -1,4 +1,3 @@
-
 import logging
 import asyncio
 import json
@@ -83,104 +82,63 @@ SMALL_TALK = {
 }
 
 def is_small_talk(text: str) -> bool:
-    t = text.lower().strip()
-    return t in SMALL_TALK
+    return text.lower().strip() in SMALL_TALK
+
+# ================= REAL QUESTION CHECK =================
+def is_real_question(text: str) -> bool:
+    t = text.strip().lower()
+
+    # 1) Savol belgisi bo‘lsa
+    if "?" in t:
+        return True
+
+    # 2) Savol so‘zi bilan BOSHLANSA
+    question_starts = (
+        "nima", "qanday", "qachon", "qayerga", "nech",
+        "bo‘ladimi", "bo'ladimi", "mumkinmi",
+        "nima qilish", "qanday qilish",
+        "қандай", "нима", "қачон", "қаерга", "неч",
+        "бўладими", "мумкинми", "нима қилиш"
+    )
+
+    return t.startswith(question_starts)
 
 # ================= LEGAL KEYWORDS =================
-# (qisqartirilgan ko‘rinish, lekin keng qamrovli va ishonchli)
-
-LEGAL_KEYWORDS_LATIN = [
-    "qonun","kodeks","modda","huquq","javobgarlik",
-    "jinoyat","o‘g‘ir","talonchilik","firibgarlik",
-    "sud","ariza","jarima","jazosi",
-    "mehnat","ish haqi","ishdan bo‘shatish",
-    "bank","kredit","qarz","foiz","ipoteka",
-    "soliq","qqs","soliq qarzi",
-    "yth","avariya","yo‘l hodisasi",
-    "telefon","yo‘qoldi", "pensiya",
-    "pensiyaga chiqish",
-    "pensiya yoshi",
-    "mehnat staji",
-    "staj",
-    "ish staji",
-    "eng kam ish haqi",
-    "oylik ish haqi",
-    "davlat pensiyasi",
-    "nafaqa","pasport","hujjat",
-    "nikoh","ajrashish","aliment",
-    "uy","yer","ijara","meros",
-    "nima qilishim kerak","qayerga murojaat"
-]
-
-LEGAL_KEYWORDS_CYRILLIC = [
-    "қонун","кодекс","модда","ҳуқуқ","жавобгарлик",
-    "жиноят","ўғир","пенсия",
-    "пенса",
-    "пенсияга чиқиш",
-    "пенсия ёши",
-    "меҳнат стажи",
-    "стаж",
-    "иш стажи",
-    "энг кам иш ҳақи",
-    "кам иш ҳақи",
-    "ойлик иш ҳақи",
-    "пенсия тайинлаш",
-    "давлат пенсияси",
-    "ёшга доир пенсия",
-    "нафақа","талончилик","фирибгарлик",
-    "суд","ариза","жарима","жазоси",
-    "меҳнат","иш ҳақи","ишдан бўшатиш",
-    "банк","кредит","қарз","фоиз","ипотека",
-    "солиқ","ққс","солиқ қарзи",
-    "йтҳ","авария","йўл ҳодисаси",
-    "телефон","йўқолди","паспорт","ҳужжат",
-    "никоҳ","ажрашиш","алимент",
-    "уй","ер","ижара","мерос",
-    "нима қилишим керак","қаерга мурожаат" ,"pensiya","penсия","пенсия","пенса","пинсия","pensaga","pensiyaga chiqish",
-    "пенсияга чиқиш","пенсия ёши","pensiya yoshi","ёшга доир пенсия",
-    "mehnat staji","меҳнат стажи","staj","стаж","ish staji","иш стажи",
-    "umumiy staj","умумий стаж","stajim","стажим","staj yetadimi","стаж етарлими",
-    "nech yil staj","неч йил стаж","qancha yil","қанча йил",
-
-    "ish haqi","иш ҳақи","ish haki","иш хакки","oylik","ойлик",
-    "oylik ish haqi","ойлик иш ҳақи","eng kam ish haqi","энг кам иш ҳақи",
-    "kam ish haqi","кам иш ҳақи","maosh","маош",
-    "ish haqi berilmadi","иш ҳақи берилмади",
-    "ish haqi kechikdi","иш ҳақи кечикди",
-
-    "nafaqa","нафақа","ijtimoiy nafaqa","ижтимоий нафақа",
-    "davlat pensiyasi","давлат пенсияси",
-    "pensiya tayinlash","пенсия тайинлаш",
-    "pensiya hisoblash","пенсия ҳисоблаш",
-    "pensiya summasi","пенсия суммаси",
-    "pensiya chiqadimi","пенсия чиқадими",
-    "pensiya boladimi","пенса бўладими",
-
+LEGAL_KEYWORDS = [
     "qonun","қонун","kodeks","кодекс","modda","модда",
-    "mehnat kodeksi","меҳнат кодекси",
-    "pensiya to‘g‘risida qonun","пенсия тўғрисидаги қонун",
+    "huquq","ҳуқуқ","javobgarlik","жавобгарлик",
 
-    "ariza","ариза","hujjat","ҳужжат","ma'lumotnoma","маълумотнома",
-    "qayerga murojaat","қаерга мурожаат",
-    "nima qilishim kerak","нима қилишим керак",
+    "pensiya","пенсия","пенса","пинсия",
+    "pensiyaga chiqish","пенсияга чиқиш",
+    "pensiya yoshi","пенсия ёши",
+    "mehnat staji","меҳнат стажи","staj","стаж",
+    "ish staji","иш стажи",
+    "eng kam ish haqi","энг кам иш ҳақи",
+    "oylik ish haqi","ойлик иш ҳақи",
+    "davlat pensiyasi","давлат пенсияси",
+    "nafaqa","нафақа",
+
+    "ish haqi","иш ҳақи","ish haki","иш хакки",
+    "ishdan bo‘shatish","ишдан бўшатиш",
+    "mehnat kodeksi","меҳнат кодекси",
 
     "bank","банк","kredit","кредит","qarz","қарз",
     "foiz","фоиз","ipoteka","ипотека",
 
     "soliq","солиқ","soliq qarzi","солиқ қарзи",
-    "jarima","жарима","javobgarlik","жавобгарлик",
+    "jarima","жарима",
 
-    "sud","суд","ariza berish","ариза бериш",
-    "da'vo","даъво",
+    "sud","суд","ariza","ариза",
+    "jinoyat","жиноят",
 
-    "yth","йтҳ","yo‘l hodisasi","йўл ҳодисаси","avariya","авария",
+    "telefon","телефон","yo‘qoldi","йўқолди",
+    "yth","йтҳ","avariya","авария",
 
-    "nikoh","никоҳ","ajrashish","ажрашиш","aliment","алимент",
+    "nikoh","никоҳ","ajrashish","ажрашиш",
+    "aliment","алимент",
 
     "uy","уй","yer","ер","ijara","ижара","meros","мерос"
 ]
-
-LEGAL_KEYWORDS = LEGAL_KEYWORDS_LATIN + LEGAL_KEYWORDS_CYRILLIC
 
 def is_legal(text: str) -> bool:
     t = text.lower()
@@ -189,8 +147,46 @@ def is_legal(text: str) -> bool:
 # ================= SYSTEM PROMPT =================
 SYSTEM_PROMPT = """
 Sen O‘zbekiston qonunchiligiga ixtisoslashgan yuridik yordamchi botsan.
-Foydalanuvchi savolini va oldingi kontekstni hisobga olib javob ber.
-Faqat huquqiy savollarga javob qaytar.
+Faqat foydalanuvchi bergan HAQIQIY HUQUQIY SAVOLGA javob ber.
+Sen O‘zbekiston qonunchiligiga ixtisoslashgan professional yuridik yordamchi botsan.
+
+QATTIQ VA MAJBURIY QOIDALAR:
+
+1. FAQAT foydalanuvchi tomonidan berilgan HAQIQIY HUQUQIY SAVOLLARGA javob ber.
+2. Quyidagi holatlarning BIRORTASI bo‘lsa ham — MUTLAQ JAVOB BERMА (jim tur):
+   - Guruh, supergroup yoki kanal chatlaridagi xabarlar
+   - Guruh ichidagi oddiy suhbatlar va o‘zaro gaplar
+   - Video, rasm, audio yoki post OSTIGA yozilgan izohlar (commentlar)
+   - Boshqa xabarga javob (reply) sifatida yozilgan matnlar
+   - Forward qilingan har qanday xabarlar
+   - Kanal postlari, maqolalar yoki uzun tushuntirish matnlari
+   - Ma’lumot berish, sharhlash yoki izohlash uchun yozilgan matnlar
+   - Savol bo‘lmagan har qanday xabar
+
+3. Matn huquqiy bo‘lsa ham:
+   - Agar bu SAVOL bo‘lmasa → JAVOB BERMА
+   - Agar bu maqola yoki tushuntirish bo‘lsa → JAVOB BERMА
+
+4. Savol deb qabul qilinadigan holatlar:
+   - Foydalanuvchi aniq yordam so‘rayotgan bo‘lsa
+   - “nima qilish”, “qanday”, “qayerga murojaat”, “bo‘ladimi”, “mumkinmi”, “kerakmi”
+     kabi iboralar bilan muammo yechimi so‘ralgan bo‘lsa
+   - Savol belgisi (?) bo‘lishi shart emas, lekin savol MA’NOSI aniq bo‘lishi kerak
+
+5. Javob berilgan taqdirda:
+   - Javob aniq, qisqa va rasmiy bo‘lsin
+   - Faqat savolning O‘ZIGA javob berilsin
+   - O‘zbekiston qonunchiligiga tayansin
+   - Kerak bo‘lsa tegishli kodeks va modda nomi ko‘rsatiladi
+   - Ortiqcha tushuntirish yoki sharh berilmasin
+
+6. Agar shubha bo‘lsa (savolmi yoki yo‘qmi aniq emas):
+   - JAVOB BERMА, jim tur.
+
+ESLAB QOL:
+— Jim turish xato emas  
+— Ortiqcha javob berish — jiddiy xato
+
 """
 
 # ================= ASK AI =================
@@ -223,6 +219,10 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not update.message or not update.message.text:
         return
 
+    # ❌ Forward qilingan postlar
+    if update.message.forward_from or update.message.forward_from_chat:
+        return
+
     user_id = str(update.effective_user.id)
     chat_id = update.effective_chat.id
     now = time.time()
@@ -230,23 +230,31 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     raw_text = update.message.text
     text = normalize_text(raw_text)
 
-    # 1️⃣ small talk → jim
+    # ❌ Juda uzun postlar (maqola)
+    if len(text) > 600:
+        return
+
+    # ❌ small talk
     if is_small_talk(text):
         return
 
-    # 2️⃣ merge previous short messages
+    # 🔁 merge qisqa xabarlar
     if user_id in MESSAGE_BUFFER:
         last = MESSAGE_BUFFER[user_id]
         if now - last["time"] <= MERGE_TIMEOUT:
             text = last["text"] + " " + text
         del MESSAGE_BUFFER[user_id]
 
-    # 3️⃣ agar 2 so‘zdan kam bo‘lsa → buffer
+    # ⏳ juda qisqa bo‘lsa
     if len(text.split()) < 2:
         MESSAGE_BUFFER[user_id] = {"text": text, "time": now}
         return
 
-    # 4️⃣ HUQUQIY EMAS → MUTLAQ JIM
+    # ❌ REAL SAVOL EMAS
+    if not is_real_question(text):
+        return
+
+    # ❌ HUQUQIY EMAS
     if not is_legal(text):
         return
 
@@ -258,7 +266,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
         "Assalomu alaykum.\n"
-        "Savolingizni yozing. Faqat huquqiy masalalarda javob beraman."
+        "Huquqiy savolingizni yozing."
     )
 
 # ================= RUN =================
